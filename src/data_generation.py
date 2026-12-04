@@ -118,3 +118,142 @@ def data_generation_5(nRows, fraudRatio, printToFile = False):
     if printToFile:
         dataFraud.to_csv("fraud_detection_data.csv", index=False)
     return  dataFraud, features, 'is_fraud'
+
+def generate_medical_data(n_rows, random_state=None):
+    ''' Generate synthetic medical-style data with 10 features.
+    Parameters:
+    n_rows (int): Number of rows to generate.
+    random_state (int, optional): Random seed for reproducibility.
+
+    Returns:
+    df (pd.DataFrame): Generated medical dataset.
+    feature_names (list): List of feature names.
+    '''
+
+    rng = np.random.default_rng(random_state)
+
+    data = {
+        "age": rng.integers(18, 90, n_rows),
+
+        "gender": rng.choice(["Male", "Female"], n_rows),
+
+        "bmi": np.round(rng.normal(26, 5, n_rows).clip(15, 45), 2),
+
+        "blood_pressure": rng.integers(90, 180, n_rows),
+
+        "heart_rate": rng.integers(50, 120, n_rows),
+
+        "glucose_level": np.round(
+        rng.normal(110, 30, n_rows).clip(60, 300), 2
+        ),
+
+        "cholesterol": rng.integers(120, 300, n_rows),
+
+        "body_temperature": np.round(
+        rng.normal(36.8, 0.7, n_rows).clip(35, 40), 2
+        ),
+
+        "smoking_status": rng.choice(
+        ["Never", "Former", "Current"], n_rows
+        ),
+
+        "physical_activity": rng.choice(
+        ["Low", "Moderate", "High"], n_rows
+        )
+    }
+
+    df = pd.DataFrame(data)
+
+    # Generate synthetic target variable
+    cancer_probability = (
+        0.05 + (df["age"] > 60) * 0.10
+        + (df["smoking_status"] == "Current") * 0.15
+        + (df["smoking_status"] == "Former") * 0.05
+    )
+
+    cancer_probability = cancer_probability.clip(0, 0.8)
+
+    df["has_cancer"] = np.where(
+    rng.random(n_rows) < cancer_probability,
+    "Yes",
+    "No"
+    )
+
+    # Separate features and target
+    feature_names = [
+        "age",
+        "gender",
+        "bmi",
+        "blood_pressure",
+        "heart_rate",
+        "glucose_level",
+        "cholesterol",
+        "body_temperature",
+        "smoking_status",
+        "physical_activity"
+    ]
+
+    target_name = "has_cancer"
+
+    return df, feature_names, target_name
+
+def generate_medical_data_5(n_rows, random_state=None):
+    ''' Generate synthetic medical-style data with 5 features.
+    Parameters:
+    n_rows (int): Number of rows to generate.
+    random_state (int, optional): Random seed for reproducibility.
+
+    Returns:
+    df (pd.DataFrame): Generated medical dataset.
+    feature_names (list): List of feature names.
+    '''
+    
+    rng = np.random.default_rng(random_state)
+
+    data = {
+        "age": rng.integers(18, 90, n_rows),
+
+        "gender": rng.choice(["Male", "Female"], n_rows),
+
+        "bmi": np.round(
+            rng.normal(26, 5, n_rows).clip(15, 45), 2
+        ),
+
+        "blood_pressure": rng.integers(90, 180, n_rows),
+
+        "smoking_status": rng.choice(
+            ["Never", "Former", "Current"], n_rows
+        )
+    }
+
+    df = pd.DataFrame(data)
+
+    # Generate synthetic target
+    cancer_probability = (
+        0.05 + (df["age"] > 60) * 0.10
+        + (df["smoking_status"] == "Current") * 0.15
+        + (df["smoking_status"] == "Former") * 0.05
+    )
+
+    cancer_probability = cancer_probability.clip(0, 0.8)
+
+    df["has_cancer"] = np.where(
+        rng.random(n_rows) < cancer_probability,
+        "Yes",
+        "No"
+    )
+
+    # Features
+    feature_names = [
+        "age",
+        "gender",
+        "bmi",
+        "blood_pressure",
+        "smoking_status"
+    ]
+
+    # Target
+    target_name = "has_cancer"
+
+    return df, feature_names, target_name
+
